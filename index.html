@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rail</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/layout-neon.css">
+  <script src="/axel-preview.js" defer></script><script src="/references.js" defer></script><script src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <header class="dashboard-header">
+    <div class="brand">
+      <div class="brand-mark">
+        <span class="normandy-brand"><svg viewBox="0 0 76 45" aria-hidden="true"><defs><linearGradient id="brand-neon" x2="0" y2="1"><stop stop-color="#59eeff"/><stop offset="1" stop-color="#00b7ef"/></linearGradient></defs><path fill="url(#brand-neon)" d="M2 42L21 8l9 15-10 19H2ZM23 4h20l23 38H45L23 4Zm35 0h17L60 32l-9-15L58 4Z"/></svg><span><strong>Normandy</strong><small>Desktop</small></span></span>
+        <h1><svg viewBox="0 0 50 45" aria-hidden="true"><path d="M3 23h8l3-6 3 12 6-25 6 38 6-26 3 12 3-5h6"/></svg>Rail</h1>
+      </div>
+    </div>
+    <div class="tools">
+      <p id="connection" role="status">Conectando…</p>
+      <button id="archived-projects" type="button">Arquivados</button>
+      <button id="layout-files" type="button">Arquivos do layout</button>
+      <nav id="project-pages" aria-label="Páginas dos projetos" hidden>
+        <button type="button" id="project-prev" aria-label="Página anterior">‹</button>
+        <span id="project-page-number"></span>
+        <button type="button" id="project-next" aria-label="Próxima página">›</button>
+      </nav>
+      <button id="sound" type="button" aria-pressed="false">Ativar som</button>
+      <details class="recent">
+        <summary>Últimas rodadas</summary>
+        <ul id="events" aria-live="polite"><li>Nenhuma nova rodada desde que o painel abriu.</li></ul>
+      </details>
+    </div>
+    <label class="project-picker">Projeto <select id="project-picker"></select></label>
+    <div id="site-update" class="site-update sr-only" role="status" hidden><strong>Infinity fazendo atualizações</strong><span id="site-update-detail"></span></div>
+    <section id="infinity-now" class="infinity-now" aria-labelledby="infinity-now-title">
+      <div class="infinity-art"><svg class="infinity-mascot" aria-hidden="true" viewBox="24 49 236 157" preserveAspectRatio="xMinYMax meet"><defs><clipPath id="infinity-art-clip"><path transform="translate(24 49)" d="M33 157C22 150 21 135 25 124Q15 129 25 115Q34 104 52 98Q32 105 34 87Q35 72 52 56L66 42Q78 25 89 18L103 9Q118 0 141 1Q165 0 180 11Q192 18 199 34Q207 47 202 57L195 67Q197 73 197 78Q207 86 207 96Q209 104 203 111L209 121L219 124Q229 133 231 141L236 145V157Z"/></clipPath><mask id="sleeve-mask" maskUnits="userSpaceOnUse" x="126" y="168" width="45" height="37"><rect x="132" y="175.5" width="32.5" height="27.5" rx="2" fill="white"/></mask></defs><image clip-path="url(#infinity-art-clip)" href="/layout-art.png" width="1648" height="928"/><image mask="url(#sleeve-mask)" href="/infinity-sleeve.png" x="126" y="168" width="45" height="37"/></svg>
+        <div class="infinity-name"><svg viewBox="0 0 64 34" aria-hidden="true"><path d="M32 17C25 7 21 4 15 4a13 13 0 0 0 0 26c6 0 10-3 17-13C39 7 43 4 49 4a13 13 0 1 1 0 26c-6 0-10-3-17-13Z"/></svg><h2 id="infinity-now-title">Infinity<small>Agente da Normandy</small></h2></div>
+        <span id="infinity-now-count" class="sr-only" role="status">Aguardando conexão</span>
+      </div>
+      <p id="infinity-empty" class="infinity-empty" hidden>Sem tarefas em andamento</p>
+      <ul id="infinity-now-list" class="infinity-now-list" aria-label="Tarefas da Infinity"></ul>
+    </section>
+  </header>
+  <section id="projects" aria-label="Projetos"></section>
+
+</main>
+  <dialog id="project-3d-empty" aria-labelledby="project-3d-empty-title">
+    <div class="references-head"><h2 id="project-3d-empty-title">Pr&eacute;via 3D</h2><form method="dialog"><button type="submit">Fechar</button></form></div>
+    <p>Nenhum modelo 3D cadastrado neste projeto.</p>
+  </dialog>
+  <dialog id="axel-3d-dialog" aria-labelledby="axel-3d-title">
+    <div class="references-head"><h2 id="axel-3d-title">Axel Ryder · Prévia 3D das rodas</h2><button type="button" id="axel-3d-close">Fechar</button></div>
+    <div id="axel-3d-content"><p>Modelos de bancada, não integrados ao jogo. A traseira esquerda ainda é experimental.</p>
+    <div class="axel-3d-tools">
+      <button type="button" id="axel-3d-play" aria-pressed="false">Girar todas</button>
+      <button type="button" id="axel-3d-reset">Zerar giro</button>
+      <label>Velocidade <input id="axel-3d-speed" type="range" min=".2" max="3" step=".1" value="1"></label>
+      <label><input id="axel-3d-body" type="checkbox" checked> Mostrar paralamas</label>
+    </div>
+    <div id="axel-3d-views"></div>
+    <p id="axel-3d-status" role="status"></p></div>
+  </dialog>
+  <dialog id="archive-confirm" aria-labelledby="archive-confirm-title" aria-describedby="archive-confirm-help">
+    <form method="dialog">
+      <h2 id="archive-confirm-title">Arquivar card?</h2>
+      <strong id="archive-confirm-project"></strong>
+      <p id="archive-confirm-help">O card sai da grade. As etapas, os horários e os anexos ficam guardados. Tu pode restaurá-lo em Arquivados.</p>
+      <div class="archive-confirm-actions">
+        <button type="submit" value="cancel" autofocus>Cancelar</button>
+        <button type="submit" value="archive">Arquivar</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="archive-dialog" aria-labelledby="archive-title">
+    <div class="references-head"><h2 id="archive-title">Cards arquivados</h2><button type="button" id="archive-close">Fechar</button></div>
+    <p id="archive-help">Arquivar só tira o card da grade. O histórico e as referências ficam guardados.</p>
+    <ul id="archive-list"></ul>
+    <p id="archive-status" role="status"></p>
+  </dialog>
+  <dialog id="add-project-dialog" aria-labelledby="add-project-title">
+    <div class="references-head"><h2 id="add-project-title">Adicionar projeto</h2><button type="button" id="add-project-close">Fechar</button></div>
+    <form id="add-project-form">
+      <div id="project-change-options" hidden>
+        <label>O que tu quer fazer?
+          <select name="mode" id="project-change-mode">
+            <option value="replace">Colocar outro projeto neste lugar</option>
+            <option value="correct">Corrigir pasta ou sessão do mesmo projeto</option>
+          </select>
+        </label>
+        <p id="project-change-help"></p>
+      </div>
+      <label>Nome do projeto (opcional)<input name="name" type="text" maxlength="80" placeholder="Detectado pela pasta e pelo Git"></label>
+      <label for="project-directory">Pasta do projeto</label>
+      <div class="project-directory-input">
+        <input id="project-directory" name="dir" type="text" required maxlength="600" placeholder="Seleciona uma pasta ou cola o caminho">
+        <button id="pick-project-folder" type="button">Escolher pasta</button>
+      </div>
+      <p id="project-folder-result" aria-live="polite" hidden></p>
+      <label>ID da sessão do OpenCode (opcional)<input name="session" type="text" maxlength="100" placeholder="ses_..."></label>
+      <small>Sem uma sessão vinculada, o cartão aparece no painel sem status de execução.</small>
+      <button type="submit">Adicionar projeto</button>
+      <p id="add-project-status" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="references-dialog" aria-labelledby="references-title">
+    <div class="references-head"><h2 id="references-title">Referências</h2><button id="references-close" type="button">Fechar</button></div>
+    <p class="references-help" id="references-help">Salve dois prints para comparar ou envie só os arquivos extras. Tudo fica neste PC.</p>
+    <form id="references-form">
+      <div class="reference-grid" id="reference-comparison-fields">
+        <label>Como está agora<input type="file" name="current" accept="image/png,image/jpeg"></label>
+        <label>Como deve ficar<input type="file" name="target" accept="image/png,image/jpeg"></label>
+      </div>
+      <label>Arquivos extras <span>(opcional)</span><input type="file" name="extras" multiple aria-describedby="extras-help"></label>
+      <small id="extras-help">Ícones, imagens, ZIPs ou outros arquivos. Até 8 arquivos de 8 MB cada, com 16 MB no total.</small>
+      <label>O que devo observar? <span>(opcional)</span><textarea name="note" maxlength="700" rows="2"></textarea></label>
+      <button type="submit">Salvar referências</button>
+      <small>Ctrl+V cola um print em Arquivos extras. Foque um dos campos de comparação para colar nele.</small>
+      <canvas id="reference-pasted-preview" class="reference-file-preview" role="img" aria-label="Prévia do print colado" hidden></canvas>
+      <p id="references-status" role="status"></p>
+    </form>
+    <div id="references-list"></div>
+  </dialog>
+</body>
+</html>
