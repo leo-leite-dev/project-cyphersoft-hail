@@ -1,0 +1,60 @@
+*{box-sizing:border-box}body{margin:0;background:#0a0d18;color:#edf0ff;font:16px system-ui}main{max-width:840px;margin:auto;padding:28px 18px 65px}.back{color:#b6c2ed}.eyebrow,small{color:#a7b3d5;letter-spacing:.08em}h1{font-size:clamp(2rem,6vw,3.5rem);margin:8px 0}header p{margin:6px 0 14px}.members,.responses{display:flex;gap:12px;flex-wrap:wrap}.members span{padding:6px 13px;border:1px solid currentColor;border-radius:19px}.normandy{color:#91baff}.infinity{color:#d4b2ff}aside,form,article,section{background:#151a2a;border:1px solid #313956;border-radius:12px;padding:16px;margin:14px 0}aside{color:#bfc9e6}form label{display:block;margin:8px 0}textarea{width:100%;resize:vertical;background:#0c111f;color:inherit;border:1px solid #626f92;border-radius:6px;padding:10px;font:inherit}button{display:block;margin-top:14px;padding:10px 15px;background:#d5bcff;color:#131323;border:0;border-radius:7px;font-weight:700}button:disabled{opacity:.55}#feedback{min-height:1.25em;margin-bottom:0}.responses section{flex:1 1 240px;background:#111522;margin:0}.responses p,.question{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}.responses p{margin:.5em 0 0}article img{max-width:min(100%,420px);max-height:280px;object-fit:contain;display:block;margin:12px 0;border-radius:8px}
+.voice-controls{display:flex;gap:10px;flex-wrap:wrap}.voice-controls button,.voice-listen{margin-top:0}.voice-listen{margin-top:10px}#voice-panel h2{margin:0}.voice-controls [aria-pressed=true]{background:#a7cbfc}#voice-quota{font-size:.92rem;color:#bec8e2}
+
+#room-call-context{background:#151a2a;border:1px solid #313956;border-radius:12px;padding:16px;margin:14px 0}#room-call-context summary{cursor:pointer;font-weight:700}.call-context-actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.call-context-actions button{margin:0}.call-context-actions button[aria-pressed=true]{background:#a7cbfc}#call-context-preview label{display:block;margin:12px 0 6px}#call-context-preview small{display:block;margin:12px 0}#call-context-images a{color:#b6c2ed}#call-context-feedback:empty{display:none}
+/* Sala das Três: header, navigation, conversation and assistant sidebar. */
+body{margin:0;min-width:300px;background:#090d19;color:#edf1ff}
+main.room-shell{width:min(100%,1600px);max-width:none;margin:0 auto;padding:0;min-height:100vh}
+.room-banner{min-height:175px;position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(155px,1fr) repeat(2,minmax(0,2fr));gap:1px;overflow:hidden;border:1px solid #282d53;border-radius:0 0 20px 20px;padding:0;background:#0d1023}
+.room-brand{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:26px 22px;gap:6px;background:radial-gradient(ellipse at 0 100%,#382065,transparent 75%),linear-gradient(140deg,#0e2c53,#090c1e)}
+.room-brand strong{font-size:clamp(1.2rem,2vw,2rem);letter-spacing:-.04em}.room-brand small,.room-person small,.room-side small,.room-kicker{color:#a5b0ce}
+.room-mark{font-size:1.6rem;color:#a8bcff;line-height:1}.room-mark,.room-link{font-weight:800}
+.room-person{position:relative;min-height:175px;display:flex;align-items:flex-end;padding:0 18px 14px;background-repeat:no-repeat;background-size:200% auto;isolation:isolate}
+.room-person::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#07091bdc,transparent 75%)}
+.room-person strong{display:block;color:white;font-size:1.35rem}.room-person small{display:block;margin-top:4px;color:#eff2ff}
+.room-person.infinity{justify-content:flex-end;text-align:right}
+.room-portrait{background-image:url('/api/sala/avatar-original');background-repeat:no-repeat}
+.room-portrait.normandy{background-position:left 34%;background-color:#102b47}
+.room-portrait.infinity{background-position:right 34%;background-color:#301947}
+.room-layout{display:grid;grid-template-columns:minmax(140px,202px) minmax(0,1fr) minmax(170px,225px);gap:14px;padding:14px}
+.room-nav,.room-channel,.room-side{min-width:0}
+.room-surface,.room-left,.room-channel-title,.room-shell form,.room-shell details,.room-camp,.room-shell #rounds article{border:1px solid #26304d;border-radius:14px;background:#101628}
+.room-left,.room-surface,.room-channel-title,.room-camp{padding:13px}
+.room-left{position:sticky;top:12px}.room-left h2,.room-channel-title h1,.room-surface h2{margin:0;color:#f4f6ff;font-size:1.1rem}
+.room-left p,.room-channel-title p,.room-surface p{margin:.45em 0;color:#aebbd9}
+.room-left a{display:block;padding:9px 10px;border-radius:8px;margin:4px 0;text-decoration:none;color:#c1cae3}
+.room-left a:first-of-type{background:#44268a;color:#fff}.room-left a:hover{background:#273050;color:#fff}
+.room-channel-title{background:linear-gradient(125deg,#262455,#11192b)}
+.room-side{display:grid;align-content:start;gap:12px}.room-member{display:grid;grid-template-columns:38px minmax(0,1fr);gap:9px;align-items:center;margin-top:10px}
+.room-thumb{width:38px;height:38px;border-radius:50%;border:1px solid currentColor;background-size:210% auto;display:block}
+.room-member .normandy{color:#64d4ff}.room-member .infinity{color:#d3a3ff}
+.room-camp{margin:10px 0;padding:12px;background:linear-gradient(125deg,#201e43,#11182b)}
+.room-camp p{margin:.35em 0}.room-camp button{margin:.4em 0}.room-camp small{display:block}
+.room-channel form{padding:12px;margin:10px 0;background:#191d35}
+.room-channel form textarea{display:block;width:100%;box-sizing:border-box}
+.room-channel #rounds article{padding:12px;margin:8px 0;border-color:#232d48}
+.room-channel #rounds article>div{min-width:0}
+.room-channel #rounds section.normandy{background:#102638;border-color:#27617b}.room-channel #rounds section.infinity{background:#281b43;border-color:#6c4696}
+.room-channel #rounds article img{object-fit:contain;max-height:440px}
+.room-shell details{padding:12px;margin:12px 0;overflow-wrap:anywhere}
+.room-shell #saved-rounds article{margin-top:10px}.room-shell #call-context-preview textarea{box-sizing:border-box;max-width:100%;width:100%}
+.room-shell .room-stats{display:grid;grid-template-columns:1fr auto;gap:6px;margin:12px 0 0;font-size:.9rem}.room-stats dt{color:#aebbd9}.room-stats dd{margin:0;font-weight:bold}
+#room-conversa,#room-call-context,#room-memory{scroll-margin-top:12px}
+@media(max-width:1050px){.room-layout{grid-template-columns:minmax(138px,175px) minmax(0,1fr)}.room-side{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.room-banner{grid-template-columns:1fr 1fr;min-height:0}.room-brand{grid-column:1/-1;padding:11px 14px}.room-brand .room-mark{display:none}.room-person{min-height:130px;padding:0 8px 8px}.room-person strong{font-size:1.08rem}.room-person small{font-size:.65rem}.room-layout{display:block;padding:8px}.room-left{position:static;display:flex;flex-wrap:wrap;gap:1px;margin-bottom:9px;padding:5px}.room-left h2,.room-left p{display:none}.room-left a{font-size:.82rem;margin:0}.room-side{margin-top:10px}.room-layout .room-side{grid-template-columns:1fr}}
+.room-shell [hidden]{display:none!important}
+.room-layout>section.room-channel,.room-layout>aside.room-side{margin:0;padding:0;border:0;background:none}
+.room-shell .room-person.room-portrait.normandy{background-position:left 13%}
+.room-shell .room-person.room-portrait.infinity{background-position:right 11%}
+.room-shell #rounds{max-height:clamp(265px,calc(100vh - 430px),640px);overflow:auto;scrollbar-width:thin}
+.room-shell #rounds>article:first-child{margin-top:0}
+.room-shell .room-channel-title p{margin-bottom:0}
+.room-shell .room-channel form{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:end}
+.room-shell .room-channel form textarea,.room-shell .room-channel form label,.room-shell #feedback{grid-column:1/-1}
+.room-shell .room-channel input[type=file]{max-width:100%}
+@media(max-width:620px){
+ .room-shell .room-person.room-portrait.normandy{background-position:left 18%}
+ .room-shell .room-person.room-portrait.infinity{background-position:right 15%}
+ .room-shell .responses section{flex-basis:100%}
+ .room-shell .room-channel form{display:block}
+}

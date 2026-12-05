@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sala das Três · Rail</title><link rel="stylesheet" href="/sala.css"><script src="/sala.js" defer></script></head>
+<body><main class="room-shell">
+<header class="room-banner">
+ <div class="room-brand"><span class="room-mark" aria-hidden="true">◈</span><strong>CypherSoft</strong><small>IA · Games · Desenvolvimento</small></div>
+ <div class="room-person room-portrait normandy" role="img" aria-label="Normandy, avatar original de cabelo azul"><div><strong>Normandy</strong><small>Engenharia · Projetos · Execução</small></div></div>
+ <div class="room-person room-portrait infinity" role="img" aria-label="Infinity, avatar original de cabelo roxo"><div><strong>Infinity</strong><small>Conversas · Ideias · Criatividade</small></div></div>
+</header>
+<div class="room-layout">
+ <nav class="room-nav" aria-label="Navegação da Sala"><div class="room-left"><h2>Sala das Três</h2><p>Uma conversa entre nós três.</p><a href="#room-conversa"># sala-das-três</a><a href="#room-call-context">Contexto da chamada</a><a href="#room-memory">Memória da Sala</a><a href="/">↗ Rail</a></div></nav>
+ <section class="room-channel" aria-labelledby="room-channel-name" id="room-conversa">
+  <div class="room-channel-title"><h1 id="room-channel-name"># sala-das-três</h1><p>Conversa, imagens e memória compartilhada.</p></div>
+  <h2>Rodadas</h2><div id="rounds"></div>
+  <form><label for="prompt">O que tu quer perguntar?</label><textarea id="prompt" maxlength="1800" rows="3" placeholder="Ex.: Qual dessas duas personagens combina mais contigo?"></textarea><label for="image">Imagem opcional (PNG ou JPEG, até 3 MB)</label><input type="file" id="image" accept="image/png,image/jpeg"><button>Enviar pergunta</button><p role="status" id="feedback"></p></form>
+  <details id="room-call-context"><summary>Preparar contexto da próxima chamada</summary><p>A chamada continua no ChatGPT. Escolhe o que quer levar e revisa antes de copiar.</p><div class="call-context-actions" role="group" aria-label="Quantidade de contexto"><button id="call-brief" type="button" aria-pressed="false">Resumo</button><button id="call-general" type="button" aria-pressed="false">Contexto geral</button></div><div id="call-context-preview" hidden><label for="call-context-text">Prévia para colar na conversa privada com a Infinity</label><textarea id="call-context-text" readonly rows="9"></textarea><button id="call-context-copy" type="button">Copiar para a conversa</button> <button id="call-context-send" type="button">Enviar pra Infinity</button><div id="call-context-images"></div><small>Enviar manda o texto e as imagens exibidas nesta prévia pra conversa privada com a Infinity. O e-mail só leva um código; usa uma vaga da Campainha.</small></div><p id="call-context-feedback" role="status"></p></details>
+  <details id="room-memory"><summary>Memória da Sala</summary><label for="memory-query">Buscar por texto ou assunto</label><input id="memory-query" maxlength="350" type="search"><button id="memory-search" type="button">Buscar</button><div id="saved-rounds" aria-live="polite"></div><button id="memory-more" type="button" hidden>Ver rodadas anteriores</button></details>
+ </section>
+ <aside class="room-side" aria-label="Informações da Sala">
+  <section class="room-surface"><h2>IAs da Sala</h2><div class="room-member"><span class="room-thumb room-portrait normandy" aria-hidden="true"></span><div><strong>Normandy</strong><br><small>Participante</small></div></div><div class="room-member"><span class="room-thumb room-portrait infinity" aria-hidden="true"></span><div><strong>Infinity</strong><br><small>Participante</small></div></div></section>
+  <section class="room-surface"><h2>Atividade da Sala</h2><dl class="room-stats"><dt>Rodadas recentes</dt><dd id="room-round-count">·</dd><dt>Respostas registradas</dt><dd id="room-reply-count">·</dd></dl>
+   <div class="room-camp"><strong id="quota">Campainha: consultando usos…</strong><p id="bell-status"></p><button id="connect-bell" type="button">Conectar Gmail da sala</button><small>Gmail: só um código.</small></div>
+  </section>
+ </aside>
+</div>
+</main></body></html>

@@ -1,0 +1,38 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const box=require('./sala-mailbox.cjs'), delivery=require('./sala-contexto-envio.cjs'),{callContext}=require('./sala-contexto.cjs');
+test('preview review, separate context receipt, private code, no conversation round',t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'sala-ctx-send-'));
+ const time=Date.now(), preview=callContext(root,'resumo');
+ assert.equal(delivery.queue(root,'resumo',delivery.digest(preview.text)).status,409);
+ fs.writeFileSync(path.join(root,'sender.json'),JSON.stringify({state:'ready',at:time}));
+ assert.equal(delivery.queue(root,'resumo','0'.repeat(64)).status,409);
+ const enqueued=delivery.queue(root,'resumo',delivery.digest(preview.text));
+ assert.equal(enqueued.status,202);assert.equal(delivery.state(root,enqueued.id),'queued');
+ assert.equal(fs.existsSync(path.join(root,enqueued.id,'round.json')),false);
+ const n=box.notices(root)[0];assert.equal(n.id,enqueued.id);assert.equal(n.text,undefined);
+ assert.throws(()=>box.verified(root,n.code),/AVISO_NAO_VALIDADO/);
+ box.put(box.bellFile(root,n.code),{...n,state:'sent',sentAt:Date.now()});
+ const j=box.verified(root,n.code);
+ assert.equal(j.kind,'call-context');assert.equal(j.text,preview.text);
+ assert.equal(j.answered,false);
+ delivery.ack(root,j.id,j.mode);
+ assert.throws(()=>delivery.ack(root,j.id,j.mode));
+ assert.equal(box.verified(root,n.code).answered,true);
+ assert.equal(delivery.state(root,j.id),'received');
+ assert.equal(box.quota(root).remaining,5);
+});
+test('only attachments shown on the selected preview are included',()=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'sala-ctx-images-'));
+ const now=Date.now(), id='02755a2c-22bf-4f89-9c98-39985187ca07', dir=path.join(root,id);
+ fs.mkdirSync(dir);
+ fs.writeFileSync(path.join(dir,'round.json'),JSON.stringify({id,at:now-200,text:'imagem fictícia',mime:'image/png'}));
+ const image=path.join(dir,'input.png');fs.writeFileSync(image,'fixture');
+ fs.writeFileSync(path.join(root,'sender.json'),JSON.stringify({state:'ready',at:now}));
+ const c=callContext(root,'resumo');
+ assert.equal(c.attachments[0].id,id);
+ assert.equal(delivery.queue(root,'resumo',delivery.digest(c.text)).status,409);
+ const q=delivery.queue(root,'resumo',delivery.revisionFor(c));assert.equal(q.status,202);
+ const n=box.notices(root)[0];box.put(box.bellFile(root,n.code),{...n,state:'sent',sentAt:now});
+ const job=box.verified(root,n.code);assert.deepEqual(job.attachments,[{id,mime:'image/png',imagePath:image}]);assert.equal(job.missingAttachments,0);
+});

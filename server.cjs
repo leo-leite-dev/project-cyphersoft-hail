@@ -113,7 +113,8 @@ setInterval(()=>{
 const {serveProof}=require('./result-proof.cjs');
 const proofRoot=path.join(path.dirname(config),'monitoramento-resultados');
 const handleReferences=require('./references.cjs').referenceHandler(path.join(path.dirname(config),'monitoramento-references'),(key=>key==='SiteLayout'||keys.includes(key)),'http://'+ip+':'+port);
-const allowed={'/axel-preview.js':['axel-preview.js','text/javascript'],'/axel-preview.json':['axel-preview.json','application/json'],'/infinity-sleeve.png':['infinity-sleeve.png','image/png'],'/layout-art.png':['layout-art.png','image/png'],'/layout-neon.css':['layout-neon.css','text/css'],'/':['index.html','text/html'],'/style.css':['style.css','text/css'],'/app.js':['app.js','text/javascript'],'/references.js':['references.js','text/javascript']};
+const room=require('./sala.cjs').buildRoom({root:path.join(path.dirname(config),'monitoramento-sala'),origin:'http://'+ip+':'+port,exe});
+const allowed={'/sala':['sala.html','text/html'],'/sala.js':['sala.js','text/javascript'],'/sala.css':['sala.css','text/css'],'/axel-preview.js':['axel-preview.js','text/javascript'],'/axel-preview.json':['axel-preview.json','application/json'],'/infinity-sleeve.png':['infinity-sleeve.png','image/png'],'/layout-art.png':['layout-art.png','image/png'],'/layout-neon.css':['layout-neon.css','text/css'],'/':['index.html','text/html'],'/style.css':['style.css','text/css'],'/app.js':['app.js','text/javascript'],'/references.js':['references.js','text/javascript']};
 const roadmapEditor=require('./roadmap-stage.cjs'),cardTarget=require('./card-target.cjs');
 const checkStore=require('./checklist-store.cjs'),checkRoot=path.join(path.dirname(config),'monitoramento-checks');
 const server=http.createServer((req,res)=>{
@@ -121,6 +122,24 @@ const server=http.createServer((req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
 
+  if(req.headers.host===ip+':'+port&&req.method==='GET'&&req.url==='/api/sala/avatar-original'){
+    const id=require('./rail-config.cjs').get('avatarRound','RAIL_AVATAR_ROUND');
+    if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)){res.writeHead(404).end();return;}
+    req.url='/api/sala/'+id+'/imagem';room(req,res);return;
+  }
+  if(req.url==='/api/sala/campainha'&&req.method==='POST'){
+   const reply=(code,message)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify({message}));};
+   if(req.headers.origin!=='http://'+ip+':'+port||req.headers['x-monitoramento-room']!=='1'){reply(403,'Abre pela Sala das três.');return;}
+   req.resume();const bell=require('./sala-mailbox.cjs'),root=bell.roomRoot();
+   const q=bell.quota(root);
+   if(q.connected||q.connection==='authorizing'){reply(200,q.connected?'A campainha já está conectada.':'A autorização do Google já foi aberta.');return;}
+   fs.mkdirSync(root,{recursive:true});
+   bell.put(path.join(root,'sender.json'),{state:'authorizing',at:Date.now()});
+   const child=require('node:child_process').spawn(process.execPath,[path.join(__dirname,'sala-sender.cjs')],{windowsHide:true,detached:true,stdio:'ignore'});
+   child.on('error',()=>bell.put(path.join(root,'sender.json'),{state:'failed',at:Date.now()}));child.unref();
+   reply(202,'Abri a etapa de autorização do Google. Usa a mesma conta da campainha antiga.');return;
+  }
+  if(req.headers.host===ip+':'+port&&(req.url==='/api/sala'||req.url.split('?')[0]==='/api/sala/memoria'||req.url.split('?')[0]==='/api/sala/contexto'||req.url.split('?')[0]==='/api/sala/contexto/envio'||/^\/api\/sala\/[a-f0-9-]{36}\/imagem$/.test(req.url))){room(req,res);return;}
   if(req.headers.host!==ip+':'+port){res.writeHead(403).end();return;}
   if(req.url.startsWith('/api/result-proof/')){void serveProof(proofRoot,keys,req,res);return;}
   if(req.url.startsWith('/api/references/')){void handleReferences(req,res);return;}

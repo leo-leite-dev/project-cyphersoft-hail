@@ -7,3 +7,8 @@ Painel local de projetos e atividade. O servidor escuta somente em 127.0.0.1. As
 - Opcional: copie rail.local.example.json para rail.local.json e informe só configurações locais. O arquivo real é ignorado pelo Git. RAIL_DATA_DIR permite usar um diretório de dados separado para uma instalação ou teste.
 
 Histórico, anexos, modelos, perfis e credenciais não fazem parte do repositório. Mantenha o servidor no loopback; não exponha este serviço à rede.
+## Sala das Três
+
+Abra /sala para conversar, consultar o histórico local e preparar contexto para o ChatGPT. A campainha é opcional e opera somente após configuração e consentimento; o aviso por e-mail contém só um código. O receptor precisa estar configurado separadamente. Não inclua anexos, perfis, contas ou histórico no Git.
+
+A configuração dos avatares permite apontar para uma rodada que contenha a imagem original dos participantes. Sem essa configuração a interface usa o fundo padrão. A Sala não inicia chamada de voz.
