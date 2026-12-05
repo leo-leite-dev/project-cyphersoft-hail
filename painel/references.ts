@@ -1,12 +1,12 @@
 'use strict';
 (()=>{
-  const dialog=document.getElementById('references-dialog');
+  const dialog=document.getElementById('references-dialog') as HTMLDialogElement;
   const heading=document.getElementById('references-title');
   const list=document.getElementById('references-list');
   const status=document.getElementById('references-status');
-  const form=document.getElementById('references-form');
-  let project=null, busy=false;
-  const entry=(parent,tag,text='')=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
+  const form=document.getElementById('references-form') as HTMLFormElement & {elements:{current:HTMLInputElement;target:HTMLInputElement;extras:HTMLInputElement;note:HTMLTextAreaElement}};
+  let project: {key:string;title:string}|null=null, busy=false;
+  const entry=<K extends keyof HTMLElementTagNameMap>(parent:ParentNode,tag:K,text='')=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;};
   const url=()=>'/api/references/'+encodeURIComponent(project.key);
   function removalControl(parent,asset,label){
     const button=entry(parent,'button','Remover');button.type='button';
@@ -79,7 +79,7 @@
       ? 'Anexe a referência do layout do Monitoramento. Os arquivos ficam neste PC.'
       : 'Salve dois prints para comparar ou envie só os arquivos extras. Tudo fica neste PC.';
     heading.textContent=site?'Arquivos do layout':'Referências · '+title;
-    form.querySelector('button[type=submit]').textContent=site?'Salvar arquivos':'Salvar referências';
+    form.querySelector<HTMLButtonElement>('button[type=submit]').textContent=site?'Salvar arquivos':'Salvar referências';
     dialog.showModal();
     load().catch(e=>{list.textContent=e.message;});
   }
@@ -92,7 +92,7 @@
       reader.readAsDataURL(file);
     });
   }
-  const pastedPreview=document.getElementById('reference-pasted-preview');
+  const pastedPreview=document.getElementById('reference-pasted-preview') as HTMLCanvasElement;
   let pasteVersion=0;
   function clearPastePreview(){
     pasteVersion++; pastedPreview.getContext('2d').clearRect(0,0,pastedPreview.width,pastedPreview.height);
@@ -112,7 +112,7 @@
     event.preventDefault();
     if(!image.size||image.size>8*1024*1024){status.textContent='O print deve ter entre 1 byte e 8 MB.';return;}
     const key=event.target===form.elements.current?'current':event.target===form.elements.target?'target':'extras';
-    const input=form.elements[project.key==='SiteLayout'?'extras':key];
+    const input:HTMLInputElement=form.elements[project.key==='SiteLayout'?'extras':key];
     const extras=input===form.elements.extras;
     const keep=extras?Array.from(input.files):[];
     if(keep.length>=8||keep.reduce((sum,f)=>sum+f.size,image.size)>16*1024*1024){
@@ -131,7 +131,7 @@
   });
   form.addEventListener('submit',async e=>{
     e.preventDefault();if(busy||!project)return;
-    busy=true;const button=form.querySelector('button[type=submit]');button.disabled=true;
+    busy=true;const button=form.querySelector<HTMLButtonElement>('button[type=submit]');button.disabled=true;
     status.textContent='Salvando no PC…';
     try{
       const currentFile=form.elements.current.files[0],targetFile=form.elements.target.files[0];

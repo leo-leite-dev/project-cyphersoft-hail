@@ -1,0 +1,21 @@
+{
+  "name": "hail-local",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "sass": "1.108.2",
+    "typescript": "7.0.2"
+  },
+  "scripts": {
+    "build": "npm run build:ts && npm run build:css",
+    "build:ts": "tsc -p tsconfig.json && tsc -p tsconfig.painel.json",
+    "build:css": "sass --no-source-map --no-charset painel/style.scss:dist/painel/style.css painel/layout-neon.scss:dist/painel/layout-neon.css painel/hail-nav.scss:dist/painel/hail-nav.css sala/sala.scss:dist/sala/sala.css",
+    "test": "node --test",
+    "start": "node server.cjs",
+    "check:types": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.painel.json --noEmit",
+    "prestart": "npm run build"
+  }
+}

@@ -1,5 +1,7 @@
 'use strict';
-const el=id=>document.getElementById(id);
+type DashboardDom={"archived-projects":HTMLButtonElement;"layout-files":HTMLButtonElement;"project-prev":HTMLButtonElement;"project-next":HTMLButtonElement;"sound":HTMLButtonElement;"project-picker":HTMLSelectElement;"project-3d-empty":HTMLDialogElement;"axel-3d-dialog":HTMLDialogElement;"axel-3d-close":HTMLButtonElement;"axel-3d-play":HTMLButtonElement;"axel-3d-reset":HTMLButtonElement;"axel-3d-speed":HTMLInputElement;"axel-3d-body":HTMLInputElement;"archive-confirm":HTMLDialogElement;"archive-dialog":HTMLDialogElement;"archive-close":HTMLButtonElement;"add-project-dialog":HTMLDialogElement;"add-project-close":HTMLButtonElement;"add-project-form":DashboardProjectForm;"project-change-mode":HTMLSelectElement;"project-directory":HTMLInputElement;"pick-project-folder":HTMLButtonElement;"references-dialog":HTMLDialogElement;"references-close":HTMLButtonElement;"references-form":HTMLFormElement;};
+type DashboardNode<K extends string>=K extends keyof DashboardDom?DashboardDom[K]:HTMLElement;
+const el=<K extends string>(id:K)=>document.getElementById(id) as DashboardNode<K>;
 const fmt=n=>new Intl.DateTimeFormat('pt-BR',{timeStyle:'medium'}).format(n);
 let context,sound=false,previous='',first=true,lastError=false;
 const seen=new Map();
@@ -12,7 +14,7 @@ el('sound').addEventListener('click',async()=>{
   el('sound').setAttribute('aria-pressed',String(sound));
 });
 function beep(){if(!sound||context?.state!=='running')return;const osc=context.createOscillator();const vol=context.createGain();osc.frequency.value=660;vol.gain.value=.07;osc.connect(vol).connect(context.destination);osc.start();osc.stop(context.currentTime+.20);}
-function add(parent,tag,value=''){const x=document.createElement(tag);x.textContent=value;parent.appendChild(x);return x;}
+function add<K extends keyof HTMLElementTagNameMap>(parent: Node,tag: K,value=''){const x=document.createElement(tag);x.textContent=value;parent.appendChild(x);return x;}
 function eventList(box,entries,projectKey,includeProof=true){
   const list=add(box,'ol');
   for(const e of entries){
@@ -99,7 +101,7 @@ function summaryRows(entries){
   return [...new Set([start,step,last].filter(Boolean))];
 }
 
-function timeline(parent,name,entries,project){
+function timeline(parent,name,entries,project?){
   const box=add(parent,'section');box.className='timeline '+name.toLowerCase();
   const title='Etapas da '+name;
   box.setAttribute('aria-label',title);
@@ -128,7 +130,7 @@ const addKey='__add__',perPage=6;
 let page=0,lastProjects=[];
 function chooseProject(){
   const key=el('project-picker').value;
-  const cards=[...el('projects').children],total=Math.max(1,Math.ceil(cards.length/perPage));
+  const cards=[...el('projects').children] as HTMLElement[],total=Math.max(1,Math.ceil(cards.length/perPage));
   page=Math.max(0,Math.min(page,total-1));
   el('project-pages').hidden=total<2;
   el('project-prev').disabled=page===0;
@@ -181,10 +183,10 @@ async function openProjectForm(p=null){
   projectForm.reset();projectMessage.textContent='';folderResult.hidden=true;projectChange=null;
   projectForm.elements.name.placeholder='Detectado pela pasta e pelo Git';
   el('add-project-title').textContent=p?'Trocar projeto':'Adicionar projeto';
-  projectForm.querySelector('button[type=submit]').textContent=p?'Salvar troca':'Adicionar projeto';
+  projectForm.querySelector<HTMLButtonElement>('button[type=submit]').textContent=p?'Salvar troca':'Adicionar projeto';
   changeOptions.hidden=!p;
   projectDialog.showModal();
-  const submit=projectForm.querySelector('button[type=submit]');
+  const submit=projectForm.querySelector<HTMLButtonElement>('button[type=submit]');
   if(p){
     const requestMark={p,original:{}};projectChange=requestMark;submit.disabled=true;
     try{
@@ -200,7 +202,7 @@ async function openProjectForm(p=null){
 el('add-project-close').onclick=()=>projectDialog.close();
 projectForm.addEventListener('submit',async event=>{
   event.preventDefault();
-  const submit=projectForm.querySelector('button[type=submit]');
+  const submit=projectForm.querySelector<HTMLButtonElement>('button[type=submit]');
   if(submit.disabled)return;
   submit.disabled=true;projectMessage.textContent='Salvando...';
   try{
@@ -251,7 +253,7 @@ function confirmArchive(p){
       resolve(value);
     };
     archiveConfirm.querySelector('form').addEventListener('submit',event=>{
-      event.preventDefault();settle(event.submitter?.value==='archive');
+      event.preventDefault();settle((event.submitter as HTMLButtonElement|null)?.value==='archive');
     },opts);
     archiveConfirm.addEventListener('cancel',event=>{event.preventDefault();settle(false);},opts);
     archiveConfirm.showModal();
@@ -306,7 +308,7 @@ function infinityAge(at, now=Date.now()){
   return 'h\u00e1 '+Math.floor(seconds/3600)+' h';
 }
 function refreshInfinityAge(){
-  for(const node of el('infinity-now-list').querySelectorAll('[data-infinity-at]'))
+  for(const node of el('infinity-now-list').querySelectorAll<HTMLElement>('[data-infinity-at]'))
     node.textContent=' \u00b7 '+infinityAge(Number(node.dataset.infinityAt));
 }
 setInterval(refreshInfinityAge,1000);
@@ -407,7 +409,7 @@ function renderRoadmap(markdown){
   if(pos<value.length)parent.append(document.createTextNode(value.slice(pos)));
  }
  function lineOf(parent,tag,value){const e=add(parent,tag);inline(e,value);return e;}
- let section=root, listStack=[];
+ let section: HTMLElement=root, listStack=[];
  for(let i=0;i<lines.length;i++){
   const line=lines[i];
   if(!line.trim()){if(!listPattern.test(lines[i+1]||''))listStack=[];continue;}
@@ -439,7 +441,7 @@ function renderRoadmap(markdown){
    if(listStack.length&&listStack.at(-1).indent===indent&&listStack.at(-1).tag!==tag)listStack.pop();
    if(!listStack.length||listStack.at(-1).indent<indent){
     const list=add(listStack.at(-1)?.last||section,tag);
-    if(tag==='ol')list.start=parseInt(bullet[2],10);
+    if(tag==='ol')(list as HTMLOListElement).start=parseInt(bullet[2],10);
     listStack.push({indent,tag,list,last:null});
    }
    const group=listStack.at(-1);group.last=add(group.list,'li');
@@ -461,7 +463,7 @@ function renderRoadmap(markdown){
 
 function splitRoadmap(doc){
  const lines=doc.markdown.split(/\r\n|\n|\r/), stages=Array.isArray(doc.stages)?doc.stages:[];
- const byLine=new Map(stages.map(stage=>[stage.line,stage]));
+ const byLine=new Map<number,DashboardRoadmapStage>(stages.map(stage=>[stage.line,stage]));
  const plan=[], progress=[];
  for(let i=0;i<lines.length;i++){
   const stage=byLine.get(i);
@@ -511,7 +513,7 @@ function checklistStages(body,doc,data,state,save,onChanged,opened){
    add(stats,'dt',title);add(stats,'dd',info.fields[key]??fallback??'Não informado no arquivo.');
   }
   if(total){
-   for(const [title,list,checked] of [['Falta fazer',info.pending,false],['Marcado como feito',info.done,true]]){
+   for(const [title,list,checked] of [['Falta fazer',info.pending,false],['Marcado como feito',info.done,true]] as const){
     add(content,'h4',title).className='checklist-group-title';
     if(list.length){const items=add(content,'ul');items.className='checklist-toggles';for(const task of list){const line=add(items,'li'),label=add(line,'label'),box=add(label,'input');box.type='checkbox';add(label,'span',task.text);bindChecklistBox(box,task,save,onChanged);actorControl(line,task,state);}}
     else add(content,'p',checked?'Nenhuma tarefa marcada.':'Nenhuma tarefa pendente na lista.');
@@ -568,15 +570,15 @@ function mountProjectDocuments(panel,p){
     if(token!==request||!panel.contains(body))return;
     const scroll=panel.scrollTop;
     const opened=new Set([...body.querySelectorAll('.checklist-stage>details[open]')].map(d=>d.parentElement.dataset.stage));
-    const generalOpen=body.querySelector('.project-checklist-extra')?.open??false;
+    const generalOpen=body.querySelector<HTMLDetailsElement>('.project-checklist-extra')?.open??false;
     body.replaceChildren();note=add(body,'p',checks?(saved?'Marcação salva.':'Marcações locais do Monitoramento.'):'Marcações indisponíveis. Exibindo apenas o arquivo.');
     note.className='checklist-save-note';note.setAttribute('role','status');
     if(data?.stages.length)checklistStages(body,stageSource,data,checks??{},save,()=>renderChecks(true),opened);
     if(checklist&&!checklist.stages?.length){
      const extra=data?.stages.length?add(body,'details'):body;
-     if(extra!==body){extra.className='checklist-extra project-checklist-extra';extra.open=generalOpen;add(extra,'summary','Checklist geral do projeto');}
+     if(extra instanceof HTMLDetailsElement){extra.className='checklist-extra project-checklist-extra';extra.open=generalOpen;add(extra,'summary','Checklist geral do projeto');}
      const rendered=renderRoadmap(checklist.markdown||'O checklist está vazio.'),counts=new Map();
-     for(const box of rendered.querySelectorAll('input[type=checkbox]')){
+     for(const box of rendered.querySelectorAll<HTMLInputElement>('input[type=checkbox]')){
       const text=box.parentElement.textContent,base=box.checked,id=checklistId('checklist',text,counts);
       const task={id,base,text,checked:checklistEffective(checks??{},id,base)},row=box.closest('li');bindChecklistBox(box,task,save,()=>renderChecks(true));if(row)actorControl(row,task,checks??{});
      }
@@ -594,7 +596,7 @@ function mountProjectDocuments(panel,p){
 }
 
 
-let normandyAudio=null;
+let normandyAudio:DashboardAudio|null=null;
 const normandyVoiceState=new Map();
 function mountNormandyVoice(panel,key){
  const row=add(panel,'div');row.className='normandy-voice';
@@ -603,7 +605,7 @@ function mountNormandyVoice(panel,key){
  const status=add(row,'span');status.setAttribute('role','status');
  function paint(id,note,mode='idle'){
   normandyVoiceState.set(id,{note,mode});
-  for(const b of document.querySelectorAll('[data-normandy-voice]'))if(b.dataset.normandyVoice===id){b.textContent=label(mode);b.nextElementSibling.textContent=note;}
+  for(const b of document.querySelectorAll<HTMLButtonElement>('[data-normandy-voice]'))if(b.dataset.normandyVoice===id){b.textContent=label(mode);b.nextElementSibling.textContent=note;}
  }
  const label=mode=>mode==='idle'?'Ouvir Normandy':mode==='ready'?'Reproduzir áudio':'Parar áudio';
  const saved=normandyVoiceState.get(key);
@@ -629,7 +631,7 @@ function mountNormandyVoice(panel,key){
   const old=normandyAudio;
   if(old?.key===key&&old.ready){void play(old);return;}
   if(old){finish(old,'Áudio interrompido.');if(old.key===key)return;}
-  const job={key,abort:new AbortController()};normandyAudio=job;
+  const job:DashboardAudio={key,abort:new AbortController()};normandyAudio=job;
   paint(key,'Preparando a resposta em áudio.','active');
   try{
    const r=await fetch('/api/projects/'+encodeURIComponent(key)+'/normandy-voice',{method:'POST',headers:{'x-monitoramento-project':'1'},signal:job.abort.signal});

@@ -1,11 +1,11 @@
 'use strict';
 (()=>{
-const dialog=document.querySelector('#axel-3d-dialog'), host=document.querySelector('#axel-3d-views'), status=document.querySelector('#axel-3d-status');
+const dialog=document.querySelector<HTMLDialogElement>('#axel-3d-dialog'), host=document.querySelector('#axel-3d-views'), status=document.querySelector('#axel-3d-status');
 const content=document.querySelector('#axel-3d-content');
 let inlineHost=null;
 const visible=()=>dialog.open||Boolean(inlineHost?.isConnected&&inlineHost.getClientRects().length&&content.parentElement===inlineHost);
-const start=document.querySelector('#axel-3d-play'), stop=document.querySelector('#axel-3d-close');
-const speed=document.querySelector('#axel-3d-speed'), bodyToggle=document.querySelector('#axel-3d-body');
+const start=document.querySelector<HTMLButtonElement>('#axel-3d-play'), stop=document.querySelector<HTMLButtonElement>('#axel-3d-close');
+const speed=document.querySelector<HTMLInputElement>('#axel-3d-speed'), bodyToggle=document.querySelector<HTMLInputElement>('#axel-3d-body');
 const titles={'frente-a':'Dianteira direita','frente-b':'Dianteira esquerda','tras-a':'Traseira direita','tras-b':'Traseira esquerda'};
 const vs=`#version 300 es
 in vec3 p; uniform float wheel; uniform float yaw; uniform float pitch; uniform vec2 scale; out vec3 pos;
@@ -41,7 +41,7 @@ function view(row){
  if(!g)throw Error('WebGL 2 não está disponível neste navegador.');
  const pr=program(g), loc=g.getAttribLocation(pr,'p');
  const un=Object.fromEntries(['wheel','yaw','pitch','scale','tint'].map(k=>[k,g.getUniformLocation(pr,k)]));
- function geometry(mesh){
+ function geometry(mesh:{v:number[];f:number[];grid:number}){
   const vao=g.createVertexArray();g.bindVertexArray(vao);
   const v=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,v);g.bufferData(g.ARRAY_BUFFER,Float32Array.from(mesh.v,x=>x*mesh.grid),g.STATIC_DRAW);g.vertexAttribPointer(loc,3,g.FLOAT,false,0,0);g.enableVertexAttribArray(loc);
   const f=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,f);g.bufferData(g.ELEMENT_ARRAY_BUFFER,Uint32Array.from(mesh.f),g.STATIC_DRAW);
@@ -84,7 +84,7 @@ function frame(now){
 start.onclick=()=>setAll(!playing);
 stop.onclick=()=>dialog.close();
 dialog.addEventListener('close',()=>{cancelAnimationFrame(raf);raf=0;last=0;setAll(false);if(inlineHost?.isConnected){inlineHost.append(content);void loadPreview();}});
-document.querySelector('#axel-3d-reset').onclick=()=>{setAll(false);for(const v of views){v.angle=0;v.draw();}};
+document.querySelector<HTMLButtonElement>('#axel-3d-reset').onclick=()=>{setAll(false);for(const v of views){v.angle=0;v.draw();}};
 function drawOnce(){if(visible())requestAnimationFrame(()=>{if(visible())for(const v of views)v.draw();});}
 bodyToggle.addEventListener('change',drawOnce);
 const resize=new ResizeObserver(drawOnce);resize.observe(host);
