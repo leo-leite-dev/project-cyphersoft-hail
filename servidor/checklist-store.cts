@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 
 const actors=new Set(['normandy','infinity','leo','team','unknown']), fields=new Set(['owner','doneBy']);
 function clean(item){
- const out={};
+ const out: { base?:boolean;checked?:boolean;owner?:string;doneBy?:string }={};
  if(typeof item?.base==='boolean'&&typeof item?.checked==='boolean'){out.base=item.base;out.checked=item.checked;}
  for(const k of fields)if(actors.has(item?.[k]))out[k]=item[k];
  return out;

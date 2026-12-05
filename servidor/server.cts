@@ -1,15 +1,15 @@
 'use strict';
 const http=require('node:http'), fs=require('node:fs'), path=require('node:path');
 const { execFile }=require('node:child_process');
-const { projectState }=require('./state.cjs');
-const {normandyProgress}=require('./normandy.cjs');
-const histories={}; const clients=new Set();
-const {titles,readContext,inspectProject}=require('./git-context.cjs');
-const {pickProjectFolder}=require('./project-picker.cjs');
+const { projectState }=require('./state.cts');
+const {normandyProgress}=require('./normandy.cts');
+const histories={}; const clients=new Set<import('node:http').ServerResponse>();
+const {titles,readContext,inspectProject}=require('./git-context.cts');
+const {pickProjectFolder}=require('./project-picker.cts');
 const contexts={};
-const { advance }=require('./alerts.cjs');
+const { advance }=require('./alerts.cts');
 const ip='127.0.0.1', port=Number(process.env.INFINITY_MONITOR_PORT||4731); if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid monitor port');
-const config=path.join(require('./hail-config.cjs').base(),'projects.json');
+const config=path.join(require('./hail-config.cts').base(),'projects.json');
 const pendingPath=path.join(path.dirname(config),'pendencias.json');
 const archivePath=path.join(path.dirname(config),'monitoramento-arquivados.json');
 let archived={};
@@ -23,7 +23,7 @@ function saveCatalog(next){ fs.mkdirSync(path.dirname(config),{recursive:true});
   fs.renameSync(tmp,config);
 }
 const labels={Silent:'Silent Castaway',Baita:'Baita Hora',UDJ:'UDJ',Axel:'Axel Ryder',RaceHub:'Race Hub'};
-const {catalogEntries,addProject}=require('./project-catalog.cjs');
+const {catalogEntries,addProject}=require('./project-catalog.cts');
 const keys=catalogEntries(catalog);
 for(const key of keys)if(!Object.hasOwn(labels,key))labels[key]=catalog[key].name;
 const exe=path.join(process.env.APPDATA||require('node:os').homedir(),'npm','node_modules','@opencode','cli','bin','opencode.exe');
@@ -31,8 +31,8 @@ const norm=d=>path.win32.normalize(d||'').toLowerCase();
 const projects=Object.fromEntries(keys.map(key=>[key,{name:labels[key],state:catalog[key].id?'waiting':'unlinked'}]));
 const queuePath=path.join(path.dirname(config),'sinaleira-outbox.json');
 const ackDir=path.join(path.dirname(config),'sinaleira-acks');
-const { activeOwners, groupProgress }=require('./owners.cjs');
-const {activeTasks,readJobs}=require('./infinity-tasks.cjs');
+const { activeOwners, groupProgress }=require('./owners.cts');
+const {activeTasks,readJobs}=require('./infinity-tasks.cts');
 const jobsDir=path.join(path.dirname(config),'monitoramento-tarefas');
 const ownersPath=path.join(path.dirname(config),'sinaleira-owners.json');
 function currentOwners() {
@@ -51,7 +51,11 @@ function record(key,now) {
   fs.renameSync(queuePath+'.tmp',queuePath);
   queue=updated;
 }
-function read(project, messages=false) {
+type SessionSample={busy:number;idle:number};
+type SessionProject={dir:string;id:string};
+function read(project:SessionProject,messages?:false):Promise<SessionSample|null>;
+function read(project:SessionProject,messages:true):Promise<unknown[]|null>;
+function read(project:SessionProject, messages=false):Promise<SessionSample|unknown[]|null> {
   return new Promise(resolve => {
     const child=execFile(exe,['api','GET','/api/session/'+project.id+(messages?'/message?limit=12':'')],{cwd:project.dir,windowsHide:true,timeout:2200,maxBuffer:2097152},(err,out)=>{
       if(err) return resolve(null);
@@ -110,27 +114,27 @@ setInterval(()=>{
     for(const client of clients)if(!client.destroyed && client.writableLength<65536)client.write('data: '+body+'\n\n');
   }
 },750).unref();
-const {serveProof}=require('./result-proof.cjs');
+const {serveProof}=require('./result-proof.cts');
 const proofRoot=path.join(path.dirname(config),'monitoramento-resultados');
-const handleReferences=require('./references.cjs').referenceHandler(path.join(path.dirname(config),'monitoramento-references'),(key=>key==='SiteLayout'||keys.includes(key)),'http://'+ip+':'+port);
-const room=require('../sala/sala.cjs').buildRoom({root:path.join(path.dirname(config),'monitoramento-sala'),origin:'http://'+ip+':'+port,exe});
+const handleReferences=require('./references.cts').referenceHandler(path.join(path.dirname(config),'monitoramento-references'),(key=>key==='SiteLayout'||keys.includes(key)),'http://'+ip+':'+port);
+const room=require('../sala/sala.cts').buildRoom({root:path.join(path.dirname(config),'monitoramento-sala'),origin:'http://'+ip+':'+port,exe});
 const allowed={'/sala/arte-referencia.png':['perfis-personagens/arte-referencia-sala.png','image/png'],'/sala/avatar/normandy.png':['perfis-personagens/normandy-oficial.png','image/png'],'/sala/avatar/infinity.png':['perfis-personagens/infinity-oficial.png','image/png'],'/monitoramento':['painel/index.html','text/html'],'/hail-nav.css':['dist/painel/hail-nav.css','text/css'],'/sala':['sala/sala.html','text/html'],'/sala.js':['dist/sala/sala.js','text/javascript'],'/sala.css':['dist/sala/sala.css','text/css'],'/axel-preview.js':['dist/painel/axel-preview.js','text/javascript'],'/axel-preview.json':['axel-preview.json','application/json'],'/infinity-sleeve.png':['infinity-sleeve.png','image/png'],'/layout-art.png':['layout-art.png','image/png'],'/layout-neon.css':['dist/painel/layout-neon.css','text/css'],'/':['painel/index.html','text/html'],'/style.css':['dist/painel/style.css','text/css'],'/app.js':['dist/painel/app.js','text/javascript'],'/references.js':['dist/painel/references.js','text/javascript']};
-const roadmapEditor=require('./roadmap-stage.cjs'),cardTarget=require('./card-target.cjs');
-const checkStore=require('./checklist-store.cjs'),checkRoot=path.join(path.dirname(config),'monitoramento-checks');
+const roadmapEditor=require('./roadmap-stage.cts'),cardTarget=require('./card-target.cts');
+const checkStore=require('./checklist-store.cts'),checkRoot=path.join(path.dirname(config),'monitoramento-checks');
 const server=http.createServer((req,res)=>{
   res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
 
   if(req.headers.host===ip+':'+port&&req.method==='GET'&&req.url==='/api/sala/avatar-original'){
-    const id=require('./hail-config.cjs').get('avatarRound','HAIL_AVATAR_ROUND');
+    const id=require('./hail-config.cts').get('avatarRound','HAIL_AVATAR_ROUND');
     if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)){res.writeHead(404).end();return;}
     req.url='/api/sala/'+id+'/imagem';room(req,res);return;
   }
   if(req.url==='/api/sala/campainha'&&req.method==='POST'){
    const reply=(code,message)=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify({message}));};
    if(req.headers.origin!=='http://'+ip+':'+port||req.headers['x-monitoramento-room']!=='1'){reply(403,'Abre pela Sala das três.');return;}
-   req.resume();const bell=require('../sala/sala-mailbox.cjs'),root=bell.roomRoot();
+   req.resume();const bell=require('../sala/sala-mailbox.cts'),root=bell.roomRoot();
    const q=bell.quota(root);
    if(q.connected||q.connection==='authorizing'){reply(200,q.connected?'A campainha já está conectada.':'A autorização do Google já foi aberta.');return;}
    fs.mkdirSync(root,{recursive:true});
@@ -256,11 +260,11 @@ const server=http.createServer((req,res)=>{
       const rows=await read(project,true);
       if(catalog[key]!==project||archivedAt(key))return reply(409,{message:'O vínculo do card mudou.'});
       if(!rows)return reply(503,{message:'Não consegui carregar a resposta.'});
-      const result=require('./normandy.cjs').completedReply(rows,sample.busy,sample.idle);
+      const result=require('./normandy.cts').completedReply(rows,sample.busy,sample.idle);
 
       if(!result)return reply(404,{message:'A última rodada não tem resposta concluída para ouvir.'});
       try {
-        const {wav,provider}=await require('./normandy-azure-voice.cjs').renderNormandyVoice(result.text);
+        const {wav,provider}=await require('./normandy-azure-voice.cts').renderNormandyVoice(result.text);
         if(res.destroyed)return;
         if(catalog[key]!==project||archivedAt(key))return reply(409,{message:'O vínculo do card mudou.'});
         res.writeHead(200,{'Content-Type':'audio/wav','Content-Length':wav.length,'Cache-Control':'no-store','X-Normandy-Clipped':result.clipped?'1':'0','X-Normandy-Voice':provider});
@@ -313,7 +317,7 @@ const server=http.createServer((req,res)=>{
   }
     if(!Object.hasOwn(allowed,req.url)){res.writeHead(404).end();return;}
   const [file,mime]=allowed[req.url];
-  fs.readFile(path.join(__dirname,'..',file),(error,data)=>{if(error){res.writeHead(500).end();return;}let body=mime==='text/html'?require('./hail-navigation.cjs').withNavigation(data.toString('utf8'),req.url):data;
+  fs.readFile(path.join(__dirname,'..',file),(error,data)=>{if(error){res.writeHead(500).end();return;}let body=mime==='text/html'?require('./hail-navigation.cts').withNavigation(data.toString('utf8'),req.url):data;
    if(req.url==='/sala'&&typeof body==='string'){
     const profileDir=path.join(__dirname,'..','perfis-personagens');
     const missing=['normandy','infinity'].filter(k=>!fs.existsSync(path.join(profileDir,k+'-oficial.png')));

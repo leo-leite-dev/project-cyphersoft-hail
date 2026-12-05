@@ -1,2 +1,2 @@
 'use strict';
-require('./servidor/server.cjs');
+require('./servidor/server.cts');

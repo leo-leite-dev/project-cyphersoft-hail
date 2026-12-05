@@ -1,6 +1,6 @@
 # Hail
 
-Painel local de projetos e atividade. O servidor escuta somente em 127.0.0.1. As pastas dos projetos e os atalhos são configurados por instalação. Use Node.js 22+; algumas integrações com executáveis e seleção de pasta são específicas do Windows.
+Painel local de projetos e atividade. O servidor escuta somente em 127.0.0.1. As pastas dos projetos e os atalhos são configurados por instalação. Use Node.js 22.18 ou superior; algumas integrações com executáveis e seleção de pasta são específicas do Windows.
 
 - Para preparar: `npm ci` e `npm run build` a partir da raiz.
 - Para iniciar: `npm start` e abra http://127.0.0.1:4731.
@@ -25,4 +25,4 @@ Os retratos oficiais e a arte da Sala são opcionais e ficam em arquivos locais 
 
 Os pontos de entrada da raiz continuam funcionando para os atalhos e automações locais.
 
-Os estilos fonte são `.scss`; Sala e Monitoramento usam TypeScript no navegador. O servidor e os scripts locais continuam em Node.js. Os arquivos gerados ficam em `dist/`. As rotas do navegador e os comandos locais foram preservados.
+Os estilos fonte são `.scss`; Sala e Monitoramento usam TypeScript no navegador. Servidor, automações e testes também são TypeScript (CommonJS, arquivos `.cts`). O Node.js executa esses módulos diretamente. Os pequenos atalhos `.cjs` da raiz preservam os comandos existentes. Os arquivos gerados ficam em `dist/`. As rotas do navegador e os comandos locais foram preservados.

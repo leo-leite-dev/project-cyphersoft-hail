@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const {activeTasks}=require('../servidor/infinity-tasks.cjs');
+const {activeTasks}=require('../servidor/infinity-tasks.cts');
 test('project tasks and standalone tasks appear independently; inactive work is excluded',()=>{
  const labels={Axel:'Axel',RaceHub:'Race Hub',UDJ:'YouDJ'}, ev=(at,message,kind='step')=>({at,message,kind});
  const owners={Axel:{until:400,events:[ev(10,'Rodas')]},RaceHub:{until:500,events:[ev(30,'HUD')]},UDJ:{until:99,events:[ev(25,'Fila')]}};

@@ -1,7 +1,7 @@
 
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const box=require('./sala-mailbox.cjs');
+const box=require('./sala-mailbox.cts');
 const idRE=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const clip=(x,n=1000)=>typeof x==='string'?x.slice(0,n):'';
 function get(root,id,name){return idRE.test(id)?box.read(path.join(root,id,name)):null;}

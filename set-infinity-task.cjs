@@ -1,2 +1,2 @@
 'use strict';
-require('./servidor/set-infinity-task.cjs');
+require('./servidor/set-infinity-task.cts');

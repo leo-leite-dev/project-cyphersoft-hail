@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
-const box=require('../sala/sala-mailbox.cjs'), delivery=require('../sala/sala-contexto-envio.cjs'),{callContext}=require('../sala/sala-contexto.cjs');
+const box=require('../sala/sala-mailbox.cts'), delivery=require('../sala/sala-contexto-envio.cts'),{callContext}=require('../sala/sala-contexto.cts');
 test('preview review, separate context receipt, private code, no conversation round',t=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'sala-ctx-send-'));
  const time=Date.now(), preview=callContext(root,'resumo');

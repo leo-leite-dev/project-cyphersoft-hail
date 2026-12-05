@@ -1,2 +1,2 @@
 'use strict';
-require('./sala/sala-sender.cjs');
+require('./sala/sala-sender.cts');

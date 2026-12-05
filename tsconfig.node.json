@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "types": [
+      "node"
+    ],
+    "strict": false,
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "servidor/**/*.cts",
+    "sala/**/*.cts",
+    "testes/**/*.cts"
+  ]
+}

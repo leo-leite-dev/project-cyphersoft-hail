@@ -51,7 +51,7 @@ function search(root,query,{before=Infinity,limit=30}={}){
 const publicEntry=({imagePath,...r})=>({...r,hasImage:!!imagePath});
 module.exports={entry,search,select,publicEntry};
 function runCli(){
- const [, ,cmd,...rest]=process.argv, root=require('./sala-mailbox.cjs').roomRoot();
+ const [, ,cmd,...rest]=process.argv, root=require('./sala-mailbox.cts').roomRoot();
  try{
   if(cmd==='search')console.log(JSON.stringify(search(root,rest.join(' '))));
   else if(cmd==='get'){const hit=entry(root,rest[0]);if(!hit)throw Error('RODADA_NAO_ENCONTRADA');console.log(JSON.stringify(hit));}

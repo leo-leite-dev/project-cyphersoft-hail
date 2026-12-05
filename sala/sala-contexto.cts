@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const memory=require('./sala-memoria.cjs');
+const memory=require('./sala-memoria.cts');
 const names=[['leo','Léo'],['normandy','Normandy'],['infinity','Infinity'],['replicaNormandy','Normandy (réplica)']];
 const date=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'});
 function profile(dir,name){
@@ -26,7 +26,7 @@ function durableFacts(dir){
  return facts;
 }
 const showDate=ms=>Number.isFinite(new Date(ms).valueOf())?date.format(ms):'Data indisponível';
-function callContext(root,mode,options={}){
+function callContext(root,mode,options:{profileDir?:string}={}){
  if(!['resumo','geral'].includes(mode))throw Error('Modo inválido');
  const rows=memory.search(root,'',{limit:mode==='geral'?4:3});
  const heading=mode==='resumo'?'Resumo para a próxima chamada':'Contexto geral para a próxima chamada';
@@ -60,7 +60,7 @@ module.exports={callContext,durableFacts};
 function runCli(){
  try{
   const mode=process.argv[2];
-  console.log(callContext(require('./sala-mailbox.cjs').roomRoot(),mode).text);
+  console.log(callContext(require('./sala-mailbox.cts').roomRoot(),mode).text);
  }catch(e){console.error(e.message);process.exitCode=1;}
 }
 module.exports.runCli=runCli;

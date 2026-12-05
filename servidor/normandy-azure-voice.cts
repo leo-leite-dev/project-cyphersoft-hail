@@ -1,6 +1,6 @@
 
 'use strict';
-const {windowsSpeech}=require('./normandy-voice.cjs');
+const {windowsSpeech}=require('./normandy-voice.cts');
 const VOICE='pt-BR-ThalitaNeural';
 const limit=8*1024*1024;
 const cache=new Map(),pending=new Map();

@@ -1,8 +1,8 @@
 
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{randomUUID}=require('node:crypto'),{execFile}=require('node:child_process');
-const bell=require('./sala-mailbox.cjs'); const talk=require('./sala-conversa.cjs');
-const memory=require('./sala-memoria.cjs'); const MAX_IMAGE=3*1024*1024,MAX_BODY=4*1024*1024+12000;
+const bell=require('./sala-mailbox.cts'); const talk=require('./sala-conversa.cts');
+const memory=require('./sala-memoria.cts'); const MAX_IMAGE=3*1024*1024,MAX_BODY=4*1024*1024+12000;
 const png=Buffer.from('89504e470d0a1a0a','hex');
 function input(body){
  const text=typeof body?.text==='string'?body.text.trim():'';
@@ -43,7 +43,7 @@ function buildRoom({root,origin,exe,dispatch=askNormandy}){
     res.writeHead(200,{'Content-Type':r.mime,'Content-Length':data.length,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(data);return;
    }
    if(req.url.split('?')[0]==='/api/sala/contexto/envio'){
-    const delivery=require('./sala-contexto-envio.cjs');
+    const delivery=require('./sala-contexto-envio.cts');
     if(req.method==='GET'){
      const state=delivery.state(root,new URL(req.url,origin).searchParams.get('id'));
      return state?json(200,{state}):json(404,{});
@@ -58,8 +58,8 @@ function buildRoom({root,origin,exe,dispatch=askNormandy}){
     if(req.method!=='GET')return json(405,{message:'A prévia é somente leitura.'});
     const mode=new URL(req.url,origin).searchParams.get('modo')||'resumo';
     if(!['resumo','geral'].includes(mode))return json(400,{message:'Escolhe Resumo ou Contexto geral.'});
-    const context=require('./sala-contexto.cjs').callContext(root,mode);
-    return json(200,{...context,revision:require('./sala-contexto-envio.cjs').revisionFor(context)});
+    const context=require('./sala-contexto.cts').callContext(root,mode);
+    return json(200,{...context,revision:require('./sala-contexto-envio.cts').revisionFor(context)});
    }
    if(req.method==='GET'&&req.url.split('?')[0]==='/api/sala/memoria'){
     const url=new URL(req.url,origin);
@@ -77,13 +77,14 @@ function buildRoom({root,origin,exe,dispatch=askNormandy}){
    const id=randomUUID(),home=folder(id);fs.mkdirSync(root,{recursive:true});fs.mkdirSync(home);
    const imagePath=entry.bytes?path.join(home,'input.'+entry.ext):null;
    if(imagePath)fs.writeFileSync(imagePath,entry.bytes,{flag:'wx'});
-   const record={id,at:Date.now(),discuss:true,text:entry.text,mime:entry.mime??null,normandy:{state:'working'},infinity:{state:'not_connected'}};
+   const record:{id:string;at:number;discuss:boolean;text:string;mime:string|null;normandy:{state:string;text?:string};infinity:{state:string}}={id,at:Date.now(),discuss:true,text:entry.text,mime:entry.mime??null,normandy:{state:'working'},infinity:{state:'not_connected'}};
    save(record);record.infinity=bell.reserve(root,id);save(record);running.add(id);json(201,{id});
     void Promise.resolve().then(()=>{
      const recall=memory.select(root,entry.text,record.at);
      const prior=imagePath?null:recall.historicalImage;
      return dispatch({exe,home,text:entry.text,imagePath:imagePath||prior?.imagePath,transcript:recall.context,previousImageId:prior?.id});
     }).then(text=>{
+    if(typeof text!=='string')throw Error('Resposta da Normandy invalida');
     record.normandy={state:'done',text};save(record);
    }).catch(()=>{record.normandy={state:'failed'};try{save(record);}catch{}}).finally(()=>running.delete(id));
  }

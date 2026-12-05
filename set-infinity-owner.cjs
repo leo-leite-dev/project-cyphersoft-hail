@@ -1,2 +1,2 @@
 'use strict';
-require('./servidor/set-infinity-owner.cjs');
+require('./servidor/set-infinity-owner.cts');

@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),{randomBytes}=require('node:crypto');
-const {image}=require('./references.cjs');
+const {image}=require('./references.cts');
 const limit=8*1024*1024;
 function saveProof(root,project,bytes){
   if(!/^[A-Za-z]+$/.test(project)||!Buffer.isBuffer(bytes)||bytes.length>limit)throw new Error('Print inválido.');

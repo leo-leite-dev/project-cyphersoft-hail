@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http'),os=require('node:os'),path=require('node:path'),{randomUUID}=require('node:crypto'),test=require('node:test');
-const {callContext}=require('../sala/sala-contexto.cjs');
-const {buildRoom}=require('../sala/sala.cjs');
+const {callContext}=require('../sala/sala-contexto.cts');
+const {buildRoom}=require('../sala/sala.cts');
 
 function fixture(t){
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'sala-contexto-'));

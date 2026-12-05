@@ -8,7 +8,7 @@ const activeCatalogKey = key => {
   const fp=path.join(process.env.LOCALAPPDATA,'Infinity','CampainhaProjetos','projects.json');
   try {
     const catalog=JSON.parse(fs.readFileSync(fp,'utf8'));
-    return require('./project-catalog.cjs').catalogEntries(catalog).includes(key) && !catalog[key]?.archivedAt;
+    return require('./project-catalog.cts').catalogEntries(catalog).includes(key) && !catalog[key]?.archivedAt;
   } catch (e) {
     if (e.code==='ENOENT') return false;
     throw e;
@@ -35,7 +35,7 @@ const now=Date.now(), old=data[project]??{};
 let log=Array.isArray(old.events)?old.events:[];
 let proof;
 if(proofPath){
-  const {limit,saveProof}=require('./result-proof.cjs');
+  const {limit,saveProof}=require('./result-proof.cts');
   const input=path.resolve(proofPath);
   const info=fs.statSync(input);
   if(!info.isFile()||info.size>limit)throw new Error('Print inválido ou maior que 8 MB.');
@@ -48,6 +48,6 @@ const tmp=fp+'.'+process.pid+'.tmp';
 fs.writeFileSync(tmp,JSON.stringify(data),'utf8');
 fs.renameSync(tmp,fp);
 if(action==='done'&&['start','step'].includes(log.at(-2)?.kind)){
-  try{require('./mascot-completion.cjs').completion();}
+  try{require('./mascot-completion.cts').completion();}
   catch(e){console.error('Sinal da mascote:',e.code??e.name);}
 }

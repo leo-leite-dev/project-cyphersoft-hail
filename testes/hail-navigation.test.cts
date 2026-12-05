@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),a=require('node:assert/strict');
-const {renderNavigation,withNavigation}=require('../servidor/hail-navigation.cjs');
+const {renderNavigation,withNavigation}=require('../servidor/hail-navigation.cts');
 test('as duas p\u00e1ginas usam a mesma ordem e s\u00f3 uma aba ativa',()=>{
  const sala=renderNavigation('/sala'),painel=renderNavigation('/monitoramento');
  a.match(sala,/<a href="\/monitoramento">Monitoramento<\/a><a href="\/sala" aria-current="page">Sala<\/a>/);

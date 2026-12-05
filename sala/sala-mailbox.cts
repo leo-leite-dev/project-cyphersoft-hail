@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const MAX=6,WINDOW=3600000;
 const codeRE=/^[A-F0-9]{32}$/;
-const {base}=require('../servidor/hail-config.cjs');
+const {base}=require('../servidor/hail-config.cts');
 const roomRoot=()=>path.join(base(),'monitoramento-sala');
 const queueRoot=root=>path.join(root,'avisos');
 function fromCode(c){if(!codeRE.test(c))throw Error('CÓDIGO_INVÁLIDO');return c.toLowerCase().replace(/^(........)(....)(....)(....)(............)$/,'$1-$2-$3-$4-$5');}
@@ -37,10 +37,10 @@ function visible(root,r){
 function verified(root,c){
  const id=fromCode(c),n=read(bellFile(root,c)),r=read(path.join(root,id,'round.json')),now=Date.now();
  if(n?.code!==c||n.id!==id||n.state!=='sent'||!Number.isSafeInteger(n.sentAt)||n.sentAt>now||n.sentAt<now-1800000)throw Error('AVISO_NAO_VALIDADO');
- const ctx=require('./sala-contexto-envio.cjs').inspect(root,id,n);
+ const ctx=require('./sala-contexto-envio.cts').inspect(root,id,n);
  if(ctx)return ctx;
  if(r?.id!==id||r.at!==n.roundAt&&n.roundAt!==undefined)throw Error('AVISO_NAO_VALIDADO');
- const recall=require("./sala-memoria.cjs").select(root,r.text,r.at); return {id,text:r.text,mime:r.mime,normandy:r.normandy,history:recall.context,answered:!!answer(root,id),imagePath:r.mime?path.join(root,id,r.mime==='image/png'?'input.png':'input.jpg'):recall.historicalImage?.imagePath??null,previousImageId:r.mime?null:recall.historicalImage?.id??null};
+ const recall=require("./sala-memoria.cts").select(root,r.text,r.at); return {id,text:r.text,mime:r.mime,normandy:r.normandy,history:recall.context,answered:!!answer(root,id),imagePath:r.mime?path.join(root,id,r.mime==='image/png'?'input.png':'input.jpg'):recall.historicalImage?.imagePath??null,previousImageId:r.mime?null:recall.historicalImage?.id??null};
 }
 module.exports={roomRoot,base,notices,read,put,bellFile,reserve,quota,visible,verified};
 function runCli(){
@@ -49,7 +49,7 @@ function runCli(){
  if(cmd==='inspect'){console.log(JSON.stringify(job));return;}
  if(cmd==='ack-context'){
   if(job.kind!=='call-context'||job.answered)throw Error('CONTEXTO_INVALIDO_OU_DUPLICADO');
-  require('./sala-contexto-envio.cjs').ack(root,job.id,job.mode);
+  require('./sala-contexto-envio.cts').ack(root,job.id,job.mode);
   console.log('CONTEXTO_RECEBIDO');return;
  }
  if(cmd!=='reply'||job.kind==='call-context')throw Error('COMANDO_INVALIDO');

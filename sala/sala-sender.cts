@@ -1,8 +1,8 @@
 
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto'),{execFile}=require('node:child_process');
-const box=require('./sala-mailbox.cjs'),root=box.roomRoot();
-const {get}=require('../servidor/hail-config.cjs'); const sender=get('gmailSender','HAIL_GMAIL_SENDER'),recipient=get('gmailRecipient','HAIL_GMAIL_RECIPIENT'),scope='https://www.googleapis.com/auth/gmail.send';
+const box=require('./sala-mailbox.cts'),root=box.roomRoot();
+const {get}=require('../servidor/hail-config.cts'); const sender=get('gmailSender','HAIL_GMAIL_SENDER'),recipient=get('gmailRecipient','HAIL_GMAIL_RECIPIENT'),scope='https://www.googleapis.com/auth/gmail.send';
 const loc=f=>path.join(root,f);
 const status=(s)=>box.put(loc('sender.json'),{state:s==='ATIVO'?'ready':s==='CONSENTIMENTO_ABERTO'?'authorizing':s,at:Date.now(),pid:process.pid});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -21,7 +21,7 @@ async function auth(c) {
    clearTimeout(timer);srv.close();val?ok(val):bad(Error('CONSENTIMENTO_RECUSADO'));
   });
   const u=new URL('https://accounts.google.com/o/oauth2/v2/auth');
-  u.search=new URLSearchParams({client_id:c.client_id,redirect_uri:redirect,response_type:'code',scope,state,code_challenge:crypto.createHash('sha256').update(v).digest('base64url'),code_challenge_method:'S256',access_type:'offline',login_hint:sender,prompt:'select_account consent'});
+  u.search=new URLSearchParams({client_id:c.client_id,redirect_uri:redirect,response_type:'code',scope,state,code_challenge:crypto.createHash('sha256').update(v).digest('base64url'),code_challenge_method:'S256',access_type:'offline',login_hint:sender,prompt:'select_account consent'}).toString();
   execFile('rundll32.exe',['url.dll,FileProtocolHandler',u.href],{windowsHide:true},(e)=>{if(e){clearTimeout(timer);srv.close();bad(Error('ABERTURA_FALHOU'))}});
   status('CONSENTIMENTO_ABERTO');
  });

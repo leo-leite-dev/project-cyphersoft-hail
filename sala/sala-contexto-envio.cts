@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),p=require('node:path'),{randomUUID,createHash}=require('node:crypto');
-const box=require('./sala-mailbox.cjs'),{callContext}=require('./sala-contexto.cjs');
+const box=require('./sala-mailbox.cts'),{callContext}=require('./sala-contexto.cts');
 const isMode=x=>x==='resumo'||x==='geral';
 const digest=s=>createHash('sha256').update(s,'utf8').digest('hex');
 function revisionFor(context){
@@ -36,7 +36,7 @@ function inspect(root,id,n){
  const rows=(r.attachmentIds??[]).slice(0,4);
  const attachments=[];
  for(const imageId of rows){
-  const row=require('./sala-memoria.cjs').entry(root,imageId);
+  const row=require('./sala-memoria.cts').entry(root,imageId);
   if(row?.imagePath)attachments.push({id:imageId,mime:row.mime,imagePath:row.imagePath});
  }
  return {id,kind:'call-context',mode:r.mode,text:r.text,attachments,missingAttachments:rows.length-attachments.length,answered:state(root,id)==='received'};

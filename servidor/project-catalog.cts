@@ -11,7 +11,7 @@ function catalogEntries(catalog){
    return absoluteDrive(p?.dir)&&(order.includes(key)?(!p.id||validSession(p.id)):typeof p.name==='string'&&p.name.length>0&&p.name.length<=80&&(!p.id||validSession(p.id)));
  });
 }
-function addProject(catalog,input,resolve=fs.realpathSync,stat=fs.statSync,replacing=null){
+function addProject(catalog:Record<string,{dir:string;id?:string|null}>,input,resolve=fs.realpathSync,stat=fs.statSync,replacing=null){
  const name=typeof input?.name==='string'?input.name.trim():'';
  const dir=typeof input?.dir==='string'?input.dir.trim().replace(/^"|"$/g,''):'';
  const id=typeof input?.session==='string'?input.session.trim():'';
