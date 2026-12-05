@@ -315,4 +315,4 @@ const server=http.createServer((req,res)=>{
   const [file,mime]=allowed[req.url];
   fs.readFile(path.join(__dirname,'..',file),(error,data)=>{if(error){res.writeHead(500).end();return;}res.writeHead(200,{'Content-Type':mime.startsWith('image/')?mime:mime+'; charset=utf-8'}).end(data);});
 });
-server.listen(port,ip,()=>{console.log('Rail em http://'+ip+':'+port);void refresh();});
+server.listen(port,ip,()=>{console.log('Hail em http://'+ip+':'+port);void refresh();});

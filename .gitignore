@@ -4,7 +4,7 @@
 !.env.example
 *.local
 *.local.*
-!rail.local.example.json
+!hail.local.example.json
 *.private.*
 client_secret*.json
 credentials*.json
