@@ -7,16 +7,18 @@ Painel local de projetos e atividade. O servidor escuta somente em 127.0.0.1. As
 - Opcional: copie hail.local.example.json para hail.local.json e informe só configurações locais. Instalações existentes também aceitam o nome anterior de configuração. O arquivo real é ignorado pelo Git. HAIL_DATA_DIR permite usar um diretório de dados separado para uma instalação ou teste.
 
 Histórico, anexos, modelos, perfis e credenciais não fazem parte do repositório. Mantenha o servidor no loopback; não exponha este serviço à rede.
-## Sala das Três
+## Sala e Monitoramento
 
-Abra /sala para conversar, consultar o histórico local e preparar contexto para o ChatGPT. A campainha é opcional e opera somente após configuração e consentimento; o aviso por e-mail contém só um código. O receptor precisa estar configurado separadamente. Não inclua anexos, perfis, contas ou histórico no Git.
+As abas Sala (/sala) e Monitoramento (/monitoramento) alternam entre as duas telas. O endereço inicial ainda abre o Monitoramento.
 
-A configuração dos avatares permite apontar para uma rodada que contenha a imagem original dos participantes. Sem essa configuração a interface usa o fundo padrão. A Sala não inicia chamada de voz.
+Abra a Sala para conversar, consultar o histórico local e preparar contexto para o ChatGPT. A campainha é opcional e opera somente após configuração e consentimento; o aviso por e-mail contém só um código. O receptor precisa estar configurado separadamente. Não inclua anexos, perfis, contas ou histórico no Git.
+
+Os retratos oficiais e a arte da Sala são opcionais e ficam em arquivos locais ignorados pelo Git. Sem eles, a Sala usa o tema padrão. A Sala não inicia chamada de voz.
 
 ## Estrutura do projeto
 
 - painel/: interface do painel de projetos.
-- sala/: interface, conversa e contexto da Sala das Três.
+- sala/: interface, conversa e contexto da Sala.
 - servidor/: servidor local, integrações e comandos do painel.
 - testes/: testes automatizados.
 

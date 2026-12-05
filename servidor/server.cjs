@@ -114,7 +114,7 @@ const {serveProof}=require('./result-proof.cjs');
 const proofRoot=path.join(path.dirname(config),'monitoramento-resultados');
 const handleReferences=require('./references.cjs').referenceHandler(path.join(path.dirname(config),'monitoramento-references'),(key=>key==='SiteLayout'||keys.includes(key)),'http://'+ip+':'+port);
 const room=require('../sala/sala.cjs').buildRoom({root:path.join(path.dirname(config),'monitoramento-sala'),origin:'http://'+ip+':'+port,exe});
-const allowed={'/sala':['sala/sala.html','text/html'],'/sala.js':['sala/sala.js','text/javascript'],'/sala.css':['sala/sala.css','text/css'],'/axel-preview.js':['painel/axel-preview.js','text/javascript'],'/axel-preview.json':['axel-preview.json','application/json'],'/infinity-sleeve.png':['infinity-sleeve.png','image/png'],'/layout-art.png':['layout-art.png','image/png'],'/layout-neon.css':['painel/layout-neon.css','text/css'],'/':['painel/index.html','text/html'],'/style.css':['painel/style.css','text/css'],'/app.js':['painel/app.js','text/javascript'],'/references.js':['painel/references.js','text/javascript']};
+const allowed={'/sala/arte-referencia.png':['perfis-personagens/arte-referencia-sala.png','image/png'],'/sala/avatar/normandy.png':['perfis-personagens/normandy-oficial.png','image/png'],'/sala/avatar/infinity.png':['perfis-personagens/infinity-oficial.png','image/png'],'/monitoramento':['painel/index.html','text/html'],'/hail-nav.css':['painel/hail-nav.css','text/css'],'/sala':['sala/sala.html','text/html'],'/sala.js':['sala/sala.js','text/javascript'],'/sala.css':['sala/sala.css','text/css'],'/axel-preview.js':['painel/axel-preview.js','text/javascript'],'/axel-preview.json':['axel-preview.json','application/json'],'/infinity-sleeve.png':['infinity-sleeve.png','image/png'],'/layout-art.png':['layout-art.png','image/png'],'/layout-neon.css':['painel/layout-neon.css','text/css'],'/':['painel/index.html','text/html'],'/style.css':['painel/style.css','text/css'],'/app.js':['painel/app.js','text/javascript'],'/references.js':['painel/references.js','text/javascript']};
 const roadmapEditor=require('./roadmap-stage.cjs'),cardTarget=require('./card-target.cjs');
 const checkStore=require('./checklist-store.cjs'),checkRoot=path.join(path.dirname(config),'monitoramento-checks');
 const server=http.createServer((req,res)=>{
@@ -313,6 +313,14 @@ const server=http.createServer((req,res)=>{
   }
     if(!Object.hasOwn(allowed,req.url)){res.writeHead(404).end();return;}
   const [file,mime]=allowed[req.url];
-  fs.readFile(path.join(__dirname,'..',file),(error,data)=>{if(error){res.writeHead(500).end();return;}res.writeHead(200,{'Content-Type':mime.startsWith('image/')?mime:mime+'; charset=utf-8'}).end(data);});
+  fs.readFile(path.join(__dirname,'..',file),(error,data)=>{if(error){res.writeHead(500).end();return;}let body=mime==='text/html'?require('./hail-navigation.cjs').withNavigation(data.toString('utf8'),req.url):data;
+   if(req.url==='/sala'&&typeof body==='string'){
+    const profileDir=path.join(__dirname,'..','perfis-personagens');
+    const missing=['normandy','infinity'].filter(k=>!fs.existsSync(path.join(profileDir,k+'-oficial.png')));
+    const classes=missing.map(k=>'no-portrait-'+k);
+    if(!fs.existsSync(path.join(profileDir,'arte-referencia-sala.png')))classes.push('no-reference-art');
+    if(classes.length)body=body.replace('class="room-shell"','class="room-shell '+classes.join(' ')+'"');
+    if(missing.length)body=body.replace(/<img src="\/sala\/avatar\/(normandy|infinity)\.png"[^>]*>/g,(tag,k)=>missing.includes(k)?'':tag);
+   }res.writeHead(200,{'Content-Type':mime.startsWith('image/')?mime:mime+'; charset=utf-8'}).end(body);});
 });
 server.listen(port,ip,()=>{console.log('Hail em http://'+ip+':'+port);void refresh();});

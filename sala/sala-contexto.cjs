@@ -12,7 +12,11 @@ function durableFacts(dir){
  const avatar=infinity.split(/\r?\n/).find(l=>l.startsWith('Eu escolhi a personagem da direita da imagem do Léo:'))||'';
  const colors=normandy.split(/\r?\n/).find(l=>l.startsWith('- Confirmado pela Normandy no OpenCode:'))||'';
  const facts=[];
- if(avatar){
+ const official=x=>x.split(/\r?\n/).find(l=>l.startsWith('- Avatar oficial: '))?.slice('- Avatar oficial: '.length);
+ const i=official(infinity),n=official(normandy);
+ if(i)facts.push('Infinity (avatar oficial): '+i);
+ if(n)facts.push('Normandy (avatar oficial): '+n);
+ if(avatar&&!(i&&n)){
   const v=avatar.match(/Eu escolhi a personagem da direita da imagem do Léo: ([^.\r\n]+)\./);
   if(v)facts.push('Infinity (avatar de ficção): personagem da direita, '+v[1]+'.');
   if(avatar.includes('A Normandy escolheu a da esquerda.'))facts.push('Normandy (avatar de ficção): personagem da esquerda.');
