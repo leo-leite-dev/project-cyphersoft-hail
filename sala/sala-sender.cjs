@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto'),{execFile}=require('node:child_process');
 const box=require('./sala-mailbox.cjs'),root=box.roomRoot();
-const {get}=require('../servidor/rail-config.cjs'); const sender=get('gmailSender','RAIL_GMAIL_SENDER'),recipient=get('gmailRecipient','RAIL_GMAIL_RECIPIENT'),scope='https://www.googleapis.com/auth/gmail.send';
+const {get}=require('../servidor/hail-config.cjs'); const sender=get('gmailSender','HAIL_GMAIL_SENDER'),recipient=get('gmailRecipient','HAIL_GMAIL_RECIPIENT'),scope='https://www.googleapis.com/auth/gmail.send';
 const loc=f=>path.join(root,f);
 const status=(s)=>box.put(loc('sender.json'),{state:s==='ATIVO'?'ready':s==='CONSENTIMENTO_ABERTO'?'authorizing':s,at:Date.now(),pid:process.pid});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));

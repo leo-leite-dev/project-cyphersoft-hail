@@ -3,7 +3,7 @@
 const fs=require('node:fs'),path=require('node:path');
 const MAX=6,WINDOW=3600000;
 const codeRE=/^[A-F0-9]{32}$/;
-const {base}=require('../servidor/rail-config.cjs');
+const {base}=require('../servidor/hail-config.cjs');
 const roomRoot=()=>path.join(base(),'monitoramento-sala');
 const queueRoot=root=>path.join(root,'avisos');
 function fromCode(c){if(!codeRE.test(c))throw Error('CÓDIGO_INVÁLIDO');return c.toLowerCase().replace(/^(........)(....)(....)(....)(............)$/,'$1-$2-$3-$4-$5');}

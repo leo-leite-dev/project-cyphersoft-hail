@@ -1,7 +1,7 @@
 'use strict';
 const f=require('node:fs/promises'),p=require('node:path').win32;
 const {execFile,spawn}=require('node:child_process'),{promisify}=require('node:util'),run=promisify(execFile);
-const {get}=require('./rail-config.cjs'); const root=get('riffshotRoot','RAIL_RIFFSHOT_ROOT'),dj=get('youDjDir','RAIL_YOUDJ_DIR');
+const {get}=require('./hail-config.cjs'); const root=get('riffshotRoot','HAIL_RIFFSHOT_ROOT'),dj=get('youDjDir','HAIL_YOUDJ_DIR');
 const known=new Map([
  [norm(root+'-CarSelection'),{mode:'game',marker:'quick-vehicle-shop.local',label:'Garagem / seleção de carros'}],
  [norm(root+'-RaceHub'),{mode:'game',marker:'quick-race-hub.local',label:'Race Hub pós-loja'}],

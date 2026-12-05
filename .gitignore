@@ -16,6 +16,7 @@ credentials*.json
 *.pfx
 .npmrc
 **/.opencode/
+**/.hail/
 **/.rail/
 
 # Private data, messages, and user-provided assets

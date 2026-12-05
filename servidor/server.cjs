@@ -9,7 +9,7 @@ const {pickProjectFolder}=require('./project-picker.cjs');
 const contexts={};
 const { advance }=require('./alerts.cjs');
 const ip='127.0.0.1', port=Number(process.env.INFINITY_MONITOR_PORT||4731); if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid monitor port');
-const config=path.join(require('./rail-config.cjs').base(),'projects.json');
+const config=path.join(require('./hail-config.cjs').base(),'projects.json');
 const pendingPath=path.join(path.dirname(config),'pendencias.json');
 const archivePath=path.join(path.dirname(config),'monitoramento-arquivados.json');
 let archived={};
@@ -123,7 +123,7 @@ const server=http.createServer((req,res)=>{
   res.setHeader('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
 
   if(req.headers.host===ip+':'+port&&req.method==='GET'&&req.url==='/api/sala/avatar-original'){
-    const id=require('./rail-config.cjs').get('avatarRound','RAIL_AVATAR_ROUND');
+    const id=require('./hail-config.cjs').get('avatarRound','HAIL_AVATAR_ROUND');
     if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id)){res.writeHead(404).end();return;}
     req.url='/api/sala/'+id+'/imagem';room(req,res);return;
   }

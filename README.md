@@ -4,7 +4,7 @@ Painel local de projetos e atividade. O servidor escuta somente em 127.0.0.1. As
 
 - Para iniciar: node server.cjs e abra http://127.0.0.1:4731.
 - Para testar: node --test.
-- Opcional: copie hail.local.example.json para hail.local.json e informe só configurações locais. Instalações existentes também aceitam o nome anterior de configuração. O arquivo real é ignorado pelo Git. RAIL_DATA_DIR permite usar um diretório de dados separado para uma instalação ou teste.
+- Opcional: copie hail.local.example.json para hail.local.json e informe só configurações locais. Instalações existentes também aceitam o nome anterior de configuração. O arquivo real é ignorado pelo Git. HAIL_DATA_DIR permite usar um diretório de dados separado para uma instalação ou teste.
 
 Histórico, anexos, modelos, perfis e credenciais não fazem parte do repositório. Mantenha o servidor no loopback; não exponha este serviço à rede.
 ## Sala das Três
