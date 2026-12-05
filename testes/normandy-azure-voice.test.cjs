@@ -1,7 +1,7 @@
 
 'use strict';
 const {test}=require('node:test'),a=require('node:assert/strict');
-const {ssml,azureSpeech,renderNormandyVoice}=require('./normandy-azure-voice.cjs');
+const {ssml,azureSpeech,renderNormandyVoice}=require('../servidor/normandy-azure-voice.cjs');
 const conf={NORMANDY_TTS_PROVIDER:'azure',NORMANDY_AZURE_TIER:'F0',AZURE_SPEECH_KEY:'1234567890abcdef1234567890',AZURE_SPEECH_REGION:'eastus'};
 test('without explicit opt-in, no text leaves the computer',async()=>{
  const r=await renderNormandyVoice('private',{env:{...conf,NORMANDY_TTS_PROVIDER:'windows'},remote:()=>a.fail(),local:async()=>Buffer.from('local')});

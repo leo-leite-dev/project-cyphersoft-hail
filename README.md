@@ -12,3 +12,12 @@ Histórico, anexos, modelos, perfis e credenciais não fazem parte do repositór
 Abra /sala para conversar, consultar o histórico local e preparar contexto para o ChatGPT. A campainha é opcional e opera somente após configuração e consentimento; o aviso por e-mail contém só um código. O receptor precisa estar configurado separadamente. Não inclua anexos, perfis, contas ou histórico no Git.
 
 A configuração dos avatares permite apontar para uma rodada que contenha a imagem original dos participantes. Sem essa configuração a interface usa o fundo padrão. A Sala não inicia chamada de voz.
+
+## Estrutura do projeto
+
+- painel/: interface do painel de projetos.
+- sala/: interface, conversa e contexto da Sala das Três.
+- servidor/: servidor local, integrações e comandos do painel.
+- testes/: testes automatizados.
+
+Os pontos de entrada da raiz continuam funcionando para os atalhos e automações locais.

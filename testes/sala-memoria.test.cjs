@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),p=require('node:path');
 const {randomUUID}=require('node:crypto'),http=require('node:http');
-const memory=require('./sala-memoria.cjs'),{buildRoom}=require('./sala.cjs');
+const memory=require('../sala/sala-memoria.cjs'),{buildRoom}=require('../sala/sala.cjs');
 test('archive finds an old round and returns its original, roles and reply',async t=>{
  const root=fs.mkdtempSync(p.join(os.tmpdir(),'sala-memoria-'));
  const bytes=Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000','hex');

@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),a=require('node:assert/strict');
-const {workDirectory,parseGitContext}=require('./git-context.cjs');
+const {workDirectory,parseGitContext}=require('../servidor/git-context.cjs');
 test('distinguishes main, other branches and linked worktrees',()=>{
  const root='D:/project/.git';
  a.deepEqual(parseGitContext('main\r\n'+root+'\r\n'+root),{kind:'main',branch:'main'});

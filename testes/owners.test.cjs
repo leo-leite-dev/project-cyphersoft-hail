@@ -1,13 +1,13 @@
 'use strict';
 const {test}=require('node:test'), assert=require('node:assert/strict');
-const {activeOwners}=require('./owners.cjs');
+const {activeOwners}=require('../servidor/owners.cjs');
 test('Infinity appears independently of Normandy, which requires a busy session',()=>{
   assert.deepEqual(activeOwners('idle',{until:200},100),['Infinity']);
   assert.deepEqual(activeOwners('busy',null,100),['Normandy']);
   assert.deepEqual(activeOwners('busy',{until:200},100),['Infinity','Normandy']);
   assert.deepEqual(activeOwners('offline',{until:100},100),[]);
 });
-const {groupProgress}=require('./owners.cjs');
+const {groupProgress}=require('../servidor/owners.cjs');
 const e=(at,kind)=>({at,kind,message:'Etapa '+at});
 test('keeps only the current round visible and archives older rounds in full',()=>{
   const first=[e(1,'start'),...Array.from({length:15},(_,i)=>e(i+2,'step')),e(17,'done')];

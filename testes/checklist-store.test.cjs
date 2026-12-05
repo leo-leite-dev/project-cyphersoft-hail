@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),a=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {readChecks,writeCheck}=require('./checklist-store.cjs');
+const {readChecks,writeCheck}=require('../servidor/checklist-store.cjs');
 test('persiste marcações por card e pasta e restaura o padrão ao desfazer',()=>{
  const base=fs.mkdtempSync(path.join(os.tmpdir(),'checklist-store-test-')),root=path.join(base,'state'),id='0011223344556677';
  const doc=path.join(base,'ROADMAP.md');fs.writeFileSync(doc,'untouched');
